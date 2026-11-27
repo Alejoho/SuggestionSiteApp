@@ -24,16 +24,15 @@
         <input type="text" placeholder="Search"
                aria-label="Search box"
                @oninput="@((txt) => OnSearchInput((string)(txt.Value ?? "")))" />
-        @* which one of these two is better 'txt.Value?.ToString() ?? ""' or '(string)(txt.Value ?? "")' /> *@
-
     </div>
 </div>
 
 <div>
-    <div>
+
+    <div id="suggestions">
         @if (_suggestions is null)
         {
-            <p>Loading...</p>
+            <p class="h3 mt-3">Loading...</p>
         }
         else
         {
@@ -63,7 +62,7 @@
             </Virtualize>
         }
     </div>
-    <div>
+    <div id="filters">
         <hr />
         <hr />
         @if (_categories is not null)
@@ -107,7 +106,6 @@
     {
         _categories = await CategoryData.GetAllCategoriesAsync();
         _statuses = await StatusData.GetAllStatusesAsync();
-        _suggestions = await SuggestionData.GetAllApprovedSuggestions();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
