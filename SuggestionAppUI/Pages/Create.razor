@@ -1,0 +1,90 @@
+﻿@page "/Create"
+@using SuggestionAppUI.Models
+@inject ISuggestionData SuggestionData
+@inject ICategoryData CategoryData
+@inject IUserData UserData
+@inject NavigationManager NavigationManager
+
+<h1>Make A Suggestion</h1>
+
+<div>
+    <div>
+        <div>
+            <button @onclick="ClosePage"></button>
+        </div>
+        @if (_categories is not null)
+        {
+            <EditForm Model="_suggestion" OnValidSubmit="CreateSuggestion">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div>
+                    <label for="suggestion">Suggestion</label>
+                    <div>Focus on the topic or technology you want to learn about.</div>
+                    <InputText id="suggestion" @bind-Value="_suggestion.Suggestion" />
+                </div>
+
+                <div>
+                    <InputRadioGroup @bind-Value="_suggestion.CategoryId">
+                        @foreach (var c in _categories)
+                        {
+                            <div>
+                                <InputRadio id="@c.Id" Value="c.Id" />
+                                <label for="@c.Id">@c.CategoryName - @c.CategoryDescription</label>
+                            </div>
+                        }
+                    </InputRadioGroup>
+                </div>
+
+                <div>
+                    <label for="description">Description</label>
+                    <div>Briefly describe your suggestion.</div>
+                    <InputText id="description" @bind-Value="_suggestion.Description" />
+                </div>
+
+                <div>
+                    <button type="submit">Suggest</button>
+                </div>
+
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    private CreateSuggestionModel _suggestion = new();
+    private List<CategoryModel>? _categories;
+    private UserModel? _user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categories = await CategoryData.GetAllCategoriesAsync();
+        // TODO - Replace with the actual code.
+        _user = await UserData.GetUserByObjectId("123-abc");
+    }
+
+    private void ClosePage() => NavigationManager.NavigateTo("/");
+
+    private async Task CreateSuggestion()
+    {
+        if (_user is null)
+        {
+            throw new Exception("The user can't be null");
+        }
+
+        var category = _categories?.First(c => c.Id == _suggestion.CategoryId)
+            ?? throw new Exception("Category of the new suggestion not found.");
+
+        SuggestionModel newSuggestion = new()
+        {
+            Suggestion = _suggestion.Suggestion ?? "",
+            Description = _suggestion.Description ?? "",
+            Author = new BasicUserModel(_user),
+            Category = category
+        };
+
+        await SuggestionData.CreateSuggestion(newSuggestion);
+        _suggestion = new();
+        ClosePage();
+    }
+}
