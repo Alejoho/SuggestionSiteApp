@@ -55,7 +55,7 @@
                     </div>
                     <div>
                         <div>
-                            @s.SuggestionStatus.StatusName
+                            @s.SuggestionStatus?.StatusName
                         </div>
                     </div>
                 </div>
@@ -130,7 +130,7 @@
 
         if (_statusFilter != "All")
         {
-            filteredSugg = filteredSugg.Where(s => s.SuggestionStatus.StatusName == _statusFilter);
+            filteredSugg = filteredSugg.Where(s => s.SuggestionStatus?.StatusName == _statusFilter);
         }
 
         if (string.IsNullOrWhiteSpace(_searchText) == false)
