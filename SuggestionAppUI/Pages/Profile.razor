@@ -1,0 +1,142 @@
+﻿@page "/Profile"
+@inject ISuggestionData SuggestionData
+@inject IUserData UserData
+@inject NavigationManager NavigationManager
+
+<h1>My Profile</h1>
+
+<div>
+    <div>
+        <button @onclick="ClosePage"></button>
+    </div>
+</div>
+
+<div>
+    <h2>My Account</h2>
+    <p>
+        <a href="#">
+            Edit My Profile
+        </a>
+    </p>
+</div>
+
+@if (_approved?.Count > 0)
+{
+    <div>
+        <h2>Approved Suggestions</h2>
+        <p>These are your suggestions that are currently active.</p>
+
+        @foreach (var s in _approved)
+        {
+            <hr />
+            <div>@s.Suggestion</div>
+            <p>@s.DateCreated.ToString("MM.dd.yyyy")</p>
+            <p>Total Votes: @s.UserVotes.Count</p>
+            <p>@s.Category.CategoryName</p>
+            <p>@s.Description</p>
+            @if (s.Suggestion is not null)
+            {
+                <div>@s.SuggestionStatus?.StatusName</div>
+                <p>@((MarkupString)s.OwnerNotes)</p>
+            }
+        }
+    </div>
+}
+
+
+@if (_archived?.Count > 0)
+{
+    <div>
+        <h2>Archived Suggestions</h2>
+        <p>These are your suggestions that were active but did not gain enough traction.</p>
+
+        @foreach (var s in _archived)
+        {
+            <hr />
+            <div>@s.Suggestion</div>
+            <p>@s.DateCreated.ToString("MM.dd.yyyy")</p>
+            <p>Total Votes: @s.UserVotes.Count</p>
+            <p>@s.Category.CategoryName</p>
+            <p>@s.Description</p>
+            @if (s.Suggestion is not null)
+            {
+                <div>@s.SuggestionStatus?.StatusName</div>
+                <p>@((MarkupString)s.OwnerNotes)</p>
+            }
+        }
+    </div>
+}
+
+@if (_pending?.Count > 0)
+{
+    <div>
+        <h2>Pending Suggestions</h2>
+        <p>These are your suggestions that have not yet been reviewed by the administrators.</p>
+
+        @foreach (var s in _pending)
+        {
+            <hr />
+            <div>@s.Suggestion</div>
+            <p>@s.DateCreated.ToString("MM.dd.yyyy")</p>
+            <p>Total Votes: @s.UserVotes.Count</p>
+            <p>@s.Category.CategoryName</p>
+            <p>@s.Description</p>
+            @if (s.Suggestion is not null)
+            {
+                <div>@s.SuggestionStatus?.StatusName</div>
+                <p>@((MarkupString)s.OwnerNotes)</p>
+            }
+        }
+    </div>
+}
+
+@if (_rejected?.Count > 0)
+{
+    <div>
+        <h2>Rejected Suggestions</h2>
+        <p>These are your suggestions that were not deemed to be appropriate for the training suggestion site..</p>
+
+        @foreach (var s in _rejected)
+        {
+            <hr />
+            <div>@s.Suggestion</div>
+            <p>@s.DateCreated.ToString("MM.dd.yyyy")</p>
+            <p>Total Votes: @s.UserVotes.Count</p>
+            <p>@s.Category.CategoryName</p>
+            <p>@s.Description</p>
+            @if (s.Suggestion is not null)
+            {
+                <div>@s.SuggestionStatus?.StatusName</div>
+                <p>@((MarkupString)s.OwnerNotes)</p>
+            }
+        }
+    </div>
+}
+@code {
+    private UserModel? _loggedUser;
+    private List<SuggestionModel> _submissions = new();
+    private List<SuggestionModel> _approved = new();
+    private List<SuggestionModel> _archived = new();
+    private List<SuggestionModel> _pending = new();
+    private List<SuggestionModel> _rejected = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _loggedUser = await UserData.GetUserByObjectId("123-abc")
+            ?? throw new InvalidOperationException(
+        "Cannot load the profile because no user record exists for the current account.");
+
+
+        var results = await SuggestionData.GetUserSuggestions(_loggedUser.Id);
+
+        _submissions = results.OrderByDescending(s => s.DateCreated).ToList();
+        _approved = results.Where(s => s.ApprovedForRelease == true &&
+                                       s.Archived == false &&
+                                       s.Rejected == false).ToList();
+        _archived = results.Where(s => s.Archived == true && s.ApprovedForRelease == true).ToList();
+        _pending = results.Where(s => s.ApprovedForRelease == false && s.Rejected == false).ToList();
+        _rejected = results.Where(s => s.Rejected == true).ToList();
+    }
+
+    private void ClosePage() => NavigationManager.NavigateTo("/");
+}

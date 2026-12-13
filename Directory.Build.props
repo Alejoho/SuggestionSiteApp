@@ -2,7 +2,7 @@
   <!-- See https://aka.ms/dotnet/msbuild/customize for more details on customizing your build -->
   <PropertyGroup>
 	  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-	  <WarningsNotAsErrors>NU1903;</WarningsNotAsErrors>
+	  <WarningsNotAsErrors>NU1903;NU1902</WarningsNotAsErrors>
 	  <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>

@@ -48,6 +48,21 @@ public class MongoSuggestionData : ISuggestionData
          .Where(s => s.ApprovedForRelease == false && s.Rejected == false)
          .ToList();
 
+   public async Task<List<SuggestionModel>> GetUserSuggestions(string userId)
+   {
+      var output = _cache.Get<List<SuggestionModel>>(userId);
+
+      if (output is null)
+      {
+         var results = await _suggestionCollection.FindAsync(s => s.Author.Id == userId);
+         output = results.ToList();
+
+         _cache.Set(userId, output, TimeSpan.FromMinutes(1));
+      }
+
+      return output;
+   }
+
    public async Task UpdateSuggestion(SuggestionModel suggestion)
    {
       var result = await _suggestionCollection.ReplaceOneAsync(s => s.Id == suggestion.Id, suggestion);
