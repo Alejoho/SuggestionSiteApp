@@ -1,0 +1,135 @@
+﻿@page "/AdminApproval"
+@inject ISuggestionData SuggestionData
+@inject IUserData UserData
+@inject NavigationManager NavigationManager
+
+<h1>Pendindg Submissions</h1>
+
+<div>
+    <div>@_submissions?.Count Submissions</div>
+    <div>
+        <button @onclick="ClosePage"></button>
+    </div>
+</div>
+
+@if (_submissions is not null)
+{
+    foreach (var s in _submissions)
+    {
+        <div>
+            <div>
+                <button @onclick="() => ApproveSubmission(s)">Approve</button>
+                <button @onclick="() => RejectSubmission(s)">Reject</button>
+            </div>
+            <div>
+                @if (_editingTitleId == s.Id)
+                {
+                    <EditForm Model="_editedTitle" OnSubmit="() => SaveTitle(s)">
+                        <InputText @bind-Value="_editedTitle" />
+
+                        <button type="submit">
+                            <span class="oi oi-check"></span>
+                        </button>
+                        <button type="button" @onclick="() => _editingTitleId = string.Empty">
+                            <span class="oi oi-x"></span>
+                        </button>
+                    </EditForm>
+                }
+                else
+                {
+                    @s.Suggestion
+                    <span class="oi oi-pencil" @onclick="() => EditTitle(s)"></span>
+                }
+            </div>
+            <div>
+                @s.Category.CategoryName
+            </div>
+            <div>
+                @s.Author.DisplayName
+            </div>
+            <div>
+                @if (_editingDescriptionId == s.Id)
+                {
+                    <EditForm Model="_editedDescription" OnSubmit="() => SaveDescription(s)">
+                        <InputTextArea @bind-Value="_editedDescription" />
+
+                        <button type="submit">
+                            <span class="oi oi-check"></span>
+                        </button>
+                        <button type="button" @onclick="() => _editingDescriptionId = string.Empty">
+                            <span class="oi oi-x"></span>
+                        </button>
+                    </EditForm>
+                }
+                else
+                {
+                    @s.Description
+                    <span class="oi oi-pencil" @onclick="() => EditDescription(s)"></span>
+
+                }
+            </div>
+        </div>
+    }
+}
+@code {
+    private List<SuggestionModel> _submissions = new();
+    private SuggestionModel? _editingModel;
+    private string _editingTitleId = "";
+    private string _editedTitle = "";
+    private string _editingDescriptionId = "";
+    private string _editedDescription = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _submissions = await SuggestionData.GetAllSuggestionsWaitingForApproval();
+    }
+
+    private async Task ApproveSubmission(SuggestionModel submision)
+    {
+        submision.ApprovedForRelease = true;
+        await SuggestionData.UpdateSuggestion(submision);
+        _submissions.Remove(submision);
+        // StateHasChanged();
+    }
+
+    private async Task RejectSubmission(SuggestionModel submision)
+    {
+        submision.Rejected = true;
+        await SuggestionData.UpdateSuggestion(submision);
+        _submissions.Remove(submision);
+        // StateHasChanged();
+    }
+
+    private void EditTitle(SuggestionModel model)
+    {
+        _editingModel = model;
+        _editedTitle = model.Suggestion;
+        _editingTitleId = model.Id;
+        _editedDescription = "";
+    }
+
+    private async Task SaveTitle(SuggestionModel model)
+    {
+        model.Suggestion = _editedTitle;
+        await SuggestionData.UpdateSuggestion(model);
+        _editingTitleId = "";
+    }
+
+    private void EditDescription(SuggestionModel model)
+    {
+        _editingModel = model;
+        _editedDescription = model.Description;
+        _editingDescriptionId = model.Id;
+        _editedTitle = "";
+
+    }
+
+    private async Task SaveDescription(SuggestionModel model)
+    {
+        model.Description = _editedDescription;
+        await SuggestionData.UpdateSuggestion(model);
+        _editingDescriptionId = "";
+    }
+
+    private void ClosePage() => NavigationManager.NavigateTo("/");
+}
