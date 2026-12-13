@@ -11,7 +11,7 @@
 <h1>Training Suggestions</h1>
 
 <div>
-    <button>Suggest</button>
+    <button @onclick="CreateSuggestion">Suggest</button>
 </div>
 
 <div>
@@ -231,4 +231,6 @@
         // TODO: Maybe implement this method
         throw new NotImplementedException();
     }
+
+    private void CreateSuggestion() => NavigationManager.NavigateTo("/create");
 }
