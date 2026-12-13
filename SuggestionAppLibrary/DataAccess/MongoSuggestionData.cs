@@ -28,7 +28,7 @@ public class MongoSuggestionData : ISuggestionData
          var results = await _suggestionCollection.FindAsync(s => s.Archived == false);
          output = results.ToList();
 
-         _cache.Set(CacheName, output);
+         _cache.Set(CacheName, output, TimeSpan.FromMinutes(1));
       }
 
       return output;
