@@ -1,0 +1,29 @@
+﻿@if (Suggestions?.Count > 0)
+{
+    <div>
+        @ChildContent
+
+        @foreach (var s in Suggestions)
+        {
+            <hr />
+            <div>@s.Suggestion</div>
+            <p>@s.DateCreated.ToString("MM.dd.yyyy")</p>
+            <p>Total Votes: @s.UserVotes.Count</p>
+            <p>@s.Category.CategoryName</p>
+            <p>@s.Description</p>
+            @if (s.Suggestion is not null)
+            {
+                <div>@s.SuggestionStatus?.StatusName</div>
+                <p>@((MarkupString)s.OwnerNotes)</p>
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<SuggestionModel>? Suggestions { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent{ get; set; }
+}
