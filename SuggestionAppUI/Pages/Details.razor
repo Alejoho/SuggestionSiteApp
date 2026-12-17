@@ -1,5 +1,7 @@
 ﻿@page "/Details/{Id}"
+@inject AuthenticationStateProvider AuthProvider
 @inject ISuggestionData SuggestionData
+@inject IUserData UserData
 @inject NavigationManager NavigationManager
 
 <div>
@@ -8,7 +10,7 @@
         {
             <div>
                 <div>
-                    <div>
+                    <div @onclick="VoteUp">
                         <div>@GetUpvoteUpperText()</div>
                         <span class="oi oi-caret-top"></span>
                         <div>@GetUpvoteBottomText()</div>
@@ -52,18 +54,66 @@
     [Parameter]
     public string Id { get; set; } = string.Empty;
     private SuggestionModel? _suggestion;
+    private UserModel? _loggedUser;
 
     protected override async Task OnInitializedAsync()
     {
         _suggestion = await SuggestionData.GetSuggestion(Id);
+        _loggedUser = await AuthProvider.GetUserFromObjectIdAsync(UserData);
+    }
+
+    private async Task VoteUp()
+    {
+        if(_suggestion is null)
+        {
+            throw new InvalidOperationException("The suggestion can't be null.");
+        }
+
+        if (_loggedUser is null)
+        {
+            NavigationManager.NavigateTo("/MicrosoftIdentity/Account/SignIn", forceLoad: true);
+            return;
+        }
+
+        if (_suggestion.Author.Id == _loggedUser.Id)
+        {
+            return;
+        }
+
+        if (_suggestion.UserVotes.Add(_loggedUser.Id) == false)
+        {
+            _suggestion.UserVotes.Remove(_loggedUser.Id);
+        }
+
+        await SuggestionData.UpvoteSuggestion(_suggestion.Id, _loggedUser.Id);
     }
 
     private void ClosePage() => NavigationManager.NavigateTo("/");
 
     private string GetUpvoteUpperText()
-        => _suggestion!.UserVotes.Count > 0 ?
-            _suggestion.UserVotes.Count.ToString("00") :
-            "Click To";
+    {
+        if(_suggestion is null)
+        {
+            throw new InvalidOperationException("The suggestion can't be null.");
+        }
+
+        string output = "";
+
+        if (_suggestion.UserVotes.Count > 0)
+        {
+            output = _suggestion.UserVotes.Count.ToString("00");
+        }
+        else if (_suggestion.Author.Id == _loggedUser?.Id)
+        {
+            output = "Awaiting";
+        }
+        else
+        {
+            output = "Click To";
+        }
+
+        return output;
+    }
 
     private string GetUpvoteBottomText()
         => _suggestion!.UserVotes.Count > 1 ?

@@ -1,6 +1,7 @@
 ﻿@page "/Profile"
 @attribute [Authorize]
 @using SuggestionAppUI.Components
+@inject AuthenticationStateProvider AuthProvider
 @inject ISuggestionData SuggestionData
 @inject IUserData UserData
 @inject NavigationManager NavigationManager
@@ -13,14 +14,18 @@
     </div>
 </div>
 
+@*
+    This was disable beacuse I needed to create a custom page to update the user's data
+    and call the Graph api. It was a lot of work outside of the scope of this course.
 <div>
     <h2>My Account</h2>
     <p>
-        <a href="#">
+        <a href="MicrosoftIdentity/Account/EditProfile">
             Edit My Profile
         </a>
-    </p>
+    </p> 
 </div>
+*@
 
 <UserSuggestionsSection Suggestions="_approved">
     <h2>Approved Suggestions</h2>
@@ -52,11 +57,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _loggedUser = await UserData.GetUserByObjectId("123-abc")
+        _loggedUser = await AuthProvider.GetUserFromObjectIdAsync(UserData)
             ?? throw new InvalidOperationException(
-        "Cannot load the profile because no user record exists for the current account.");
-
-
+                "Cannot load the profile because no user record exists for the current account.");
+        
         var results = await SuggestionData.GetUserSuggestions(_loggedUser.Id);
 
         _submissions = results.OrderByDescending(s => s.DateCreated).ToList();
