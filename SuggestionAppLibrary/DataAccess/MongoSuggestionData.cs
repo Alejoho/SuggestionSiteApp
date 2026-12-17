@@ -40,8 +40,10 @@ public class MongoSuggestionData : ISuggestionData
          .ToList();
 
    public async Task<SuggestionModel> GetSuggestion(string id)
-      => (await GetAllSuggestions())
-         .First(s => s.Id == id);
+   {
+      var results = await _suggestionCollection.FindAsync(s => s.Id == id);
+      return results.FirstOrDefault();
+   }
 
    public async Task<List<SuggestionModel>> GetAllSuggestionsWaitingForApproval()
       => (await GetAllSuggestions())
