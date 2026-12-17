@@ -41,7 +41,7 @@
             <Virtualize Items="@_suggestions" Context="s" OverscanCount="10">
                 <hr />
                 <div>
-                    <div>
+                    <div @onclick="() => VoteUp(s)">
                         <div>@GetUpvoteUpperText(s)</div>
                         <span class="oi oi-caret-top"></span>
                         <div>@GetUpvoteBottomText(s)</div>
@@ -138,7 +138,7 @@
         {
             dirtyData = true;
             _loggedUser.EmailAddress = emailAddress;
-    }
+        }
 
         var displayName = userClaims.First(c => c.Type == "name").Value;
         if (_loggedUser.DisplayName != displayName)
@@ -277,11 +277,52 @@
         await FilterSuggestions();
     }
 
-    private string GetUpvoteUpperText(SuggestionModel suggestion)
-        => suggestion.UserVotes.Count > 0 ?
-            suggestion.UserVotes.Count.ToString("00") :
-            "Click To";
+    private async Task VoteUp(SuggestionModel suggestion)
+    {
+        if (_loggedUser is null)
+        {
+            NavigationManager.NavigateTo("/MicrosoftIdentity/Account/SignIn", forceLoad: true);
+            return;
+        }
 
+        if (suggestion.Author.Id == _loggedUser.Id)
+        {
+            return;
+        }
+
+        if (suggestion.UserVotes.Add(_loggedUser.Id) == false)
+        {
+            suggestion.UserVotes.Remove(_loggedUser.Id);
+        }
+
+        await SuggestionData.UpvoteSuggestion(suggestion.Id, _loggedUser.Id);
+
+        if (_isSortedByNew == false)
+        {
+            _suggestions = _suggestions!.OrderByDescending(s => s.UserVotes.Count)
+                .ThenByDescending(s => s.DateCreated).ToList();
+        }
+    }
+
+    private string GetUpvoteUpperText(SuggestionModel suggestion)
+    {
+        string output = "";
+
+        if (suggestion.UserVotes.Count > 0)
+        {
+            output = suggestion.UserVotes.Count.ToString("00");
+        }
+        else if (suggestion.Author.Id == _loggedUser?.Id)
+        {
+            output = "Awaiting";
+        }
+        else
+        {
+            output = "Click To";
+        }
+
+        return output;
+    }
 
     private string GetUpvoteBottomText(SuggestionModel suggestion)
         => suggestion.UserVotes.Count > 1 ?
@@ -298,5 +339,15 @@
         throw new NotImplementedException();
     }
 
-    private void CreateSuggestion() => NavigationManager.NavigateTo("/create");
+    private void CreateSuggestion()
+    {
+        if (_loggedUser is not null)
+        {
+            NavigationManager.NavigateTo("/create");
+        }
+        else
+        {
+            NavigationManager.NavigateTo("/MicrosoftIdentity/Account/SignIn", forceLoad: true);
+        }
+    }
 }
