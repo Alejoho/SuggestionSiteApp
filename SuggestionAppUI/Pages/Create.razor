@@ -1,6 +1,7 @@
 ﻿@page "/Create"
 @attribute [Authorize]
 @using SuggestionAppUI.Models
+@inject AuthenticationStateProvider AuthProvider
 @inject ISuggestionData SuggestionData
 @inject ICategoryData CategoryData
 @inject IUserData UserData
@@ -60,19 +61,14 @@
     protected override async Task OnInitializedAsync()
     {
         _categories = await CategoryData.GetAllCategoriesAsync();
-        // TODO - Replace with the actual code.
-        _user = await UserData.GetUserByObjectId("123-abc");
+
+        _user = await AuthProvider.GetUserFromObjectIdAsync(UserData);
     }
 
     private void ClosePage() => NavigationManager.NavigateTo("/");
 
     private async Task CreateSuggestion()
     {
-        if (_user is null)
-        {
-            throw new Exception("The user can't be null");
-        }
-
         var category = _categories?.First(c => c.Id == _suggestion.CategoryId)
             ?? throw new Exception("Category of the new suggestion not found.");
 
