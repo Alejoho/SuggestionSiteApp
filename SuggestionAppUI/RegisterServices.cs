@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Identity.Web;
 using Microsoft.Identity.Web.UI;
 using System.IdentityModel.Tokens.Jwt;
@@ -40,5 +41,13 @@ public static class RegisterServices
       builder.Services.AddSingleton<IStatusData, MongoStatusData>();
       builder.Services.AddSingleton<IUserData, MongoUserData>();
       builder.Services.AddSingleton<ISuggestionData, MongoSuggestionData>();
+
+      builder.Services.Configure<ForwardedHeadersOptions>(options =>
+      {
+         options.ForwardedHeaders =
+             ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+         options.KnownNetworks.Clear();
+         options.KnownProxies.Clear();
+      });
    }
 }
