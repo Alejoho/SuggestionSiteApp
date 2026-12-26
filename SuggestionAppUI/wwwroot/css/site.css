@@ -2,15 +2,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
+:root {
+    --me-btn-color: #39BAD8;
+    --font-color: #FFFFFF;
+    --second-color: #DDDDDD;
+    --main-font: 'Montserrat', sans-serif;
+    --border-radius: 10px;
+}
+
 html, body {
     font-family: 'Roboto', sans-serif;
     font-size: 18px;
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Montserrat', sans-serif;
+    font-family: var(--main-font);
     font-weight: 900;
-    color: #FFFFFF;
+    color: var(--font-color);
 }
 
 body {
@@ -42,7 +50,7 @@ a, .btn-link {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    /*outline: 1px solid #26b050;*/
 }
 
 .invalid {
@@ -80,4 +88,65 @@ a, .btn-link {
 
 .blazor-error-boundary::after {
     content: "An error has occurred."
+}
+
+.page-heading {
+    text-align: center;
+}
+
+.suggestion-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 3rem;
+}
+
+.suggest-btn {
+    font-family: var(--main-font);
+    border-width: 3px;
+    border-radius: var(--border-radius);
+    padding-inline: 2rem;
+    font-weight: 900;
+}
+
+.btn-outline-light:hover {
+    color: var(--me-btn-color);
+    background-color: var(--font-color);
+    border-color: var(--font-color);
+}
+
+.suggestions-count {
+    font-family: var(--main-font);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.btn-order {
+    background-color: var(--font-color);
+    border: 0 solid var(--second-color);
+    border-radius: var(--border-radius);
+}
+
+.btn:focus,
+.form-control:focus {
+    box-shadow: none;
+}
+
+.sort-selected {
+    background-color: var(--second-color);
+    color: #000000;
+    font-weight: 700;
+
+}
+
+.sort-selected:hover {
+    color: #000000;
+}
+
+.search-box {
+    --bs-gutter-x: 3.5rem;
+    padding-block: 0.375rem;
+}
+
+.rounded-control {
+    border-radius: var(--border-radius);
 }
