@@ -23,7 +23,7 @@
         </button>
     </div>
     <div class="col-md-4 col-xl-3 search-box">
-        <input type="text" placeholder="Search"
+        <input id="search-input" type="text" placeholder="Search"
                aria-label="Search box" class="form-control rounded-control"
                @oninput="@(txt => OnSearchInput((string)(txt.Value ?? "")))"/>
     </div>
