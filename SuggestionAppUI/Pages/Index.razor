@@ -9,28 +9,28 @@
 @inject NavigationManager NavigationManager
 @inject ProtectedSessionStorage SessionStorage
 
-<h1>Training Suggestions</h1>
+<h1 class="page-heading text-uppercase mb-4">Training Suggestions</h1>
 
-<div>
-    <button @onclick="CreateSuggestion">Suggest</button>
+<div class="suggestion-container">
+    <button @onclick="CreateSuggestion" class="suggest-btn btn btn-outline-light btn-lg text-uppercase">Suggest</button>
 </div>
 
-<div>
-    <div>@_suggestions?.Count Suggestions</div>
-    <div>
-        <button @onclick="() => ApplySortedFilter(true)">New</button>
-        <button @onclick="() => ApplySortedFilter(false)">Popular</button>
+<div class="row">
+    <div class="suggestions-count col-md-4 text-light mt-2">@_suggestions?.Count Suggestions</div>
+    <div class="col-md-4 col-xl-5 btn btn-group">
+        <button class="btn btn-order @SortedByNewClass(true)" @onclick="() => ApplySortedFilter(true)">New</button>
+        <button class="btn btn-order @SortedByNewClass(false)" @onclick="() => ApplySortedFilter(false)">Popular
+        </button>
     </div>
-    <div>
+    <div class="col-md-4 col-xl-3 search-box">
         <input type="text" placeholder="Search"
-               aria-label="Search box"
-               @oninput="@((txt) => OnSearchInput((string)(txt.Value ?? "")))" />
+               aria-label="Search box" class="form-control rounded-control"
+               @oninput="@(txt => OnSearchInput((string)(txt.Value ?? "")))"/>
     </div>
 </div>
 
-<div>
-
-    <div id="suggestions">
+<div class="row">
+    <div class="col-md-8 col-xl-9" id="suggestions">
         @if (_suggestions is null)
         {
             <p class="h3 mt-3">Loading...</p>
@@ -39,23 +39,23 @@
         {
             @*ItemsProvider="LoadMoreSuggestions"*@
             <Virtualize Items="@_suggestions" Context="s" OverscanCount="10">
-                <hr />
-                <div>
-                    <div @onclick="() => VoteUp(s)">
-                        <div>@GetUpvoteUpperText(s)</div>
-                        <span class="oi oi-caret-top"></span>
-                        <div>@GetUpvoteBottomText(s)</div>
+                <hr/>
+                <div class="suggestion-entry">
+                    <div class="@GetVotesClass(s)" @onclick="() => VoteUp(s)">
+                        <div class="text-uppercase">@GetUpvoteUpperText(s)</div>
+                        <span class="oi oi-caret-top" style="font-size: 3rem;"></span>
+                        <div class="text-uppercase">@GetUpvoteBottomText(s)</div>
                     </div>
-                    <div>
-                        <div @onclick="() => OpenDetails(s.Id)">
+                    <div class="suggestion-entry-text">
+                        <div class="suggestion-entry-text-title" @onclick="() => OpenDetails(s.Id)">
                             @s.Suggestion
                         </div>
-                        <div @onclick="() => OpenDetails(s.Id)">
+                        <div class="suggestion-entry-text-category" @onclick="() => OpenDetails(s.Id)">
                             @s.Category.CategoryName
                         </div>
                     </div>
-                    <div>
-                        <div>
+                    <div class="suggestion-entry-status @GetSuggestionStatusClass(s)">
+                        <div class="suggestion-entry-status-text">
                             @s.SuggestionStatus?.StatusName
                         </div>
                     </div>
@@ -63,30 +63,32 @@
             </Virtualize>
         }
     </div>
-    <div id="filters">
-        <hr />
-        <hr />
+    <div class="col-md-4 col-xl-3" id="filters">
+        <hr/>
+        <hr/>
         @if (_categories is not null)
         {
-            <div>
-                <span>Category</span>
-                <div @onclick="() => OnCategoryClick()">All</div>
+            <div class="categories">
+                <span class="text-uppercase fw-bold">Category</span>
+                <div class="@GetSelectedCategory()" @onclick="() => OnCategoryClick()">All</div>
                 @foreach (var c in _categories)
                 {
-                    <div @onclick="() => OnCategoryClick(c.CategoryName)">@c.CategoryName</div>
+                    <div class="@GetSelectedCategory(c.CategoryName)"
+                         @onclick="() => OnCategoryClick(c.CategoryName)">@c.CategoryName</div>
                 }
             </div>
         }
-        <hr />
-        <hr />
+        <hr/>
+        <hr/>
         @if (_statuses is not null)
         {
-            <div>
-                <span>Status</span>
-                <div @onclick="() => OnStatusClick()">All</div>
-                @foreach (var c in _statuses)
+            <div class="statuses">
+                <span class="text-uppercase fw-bold">Status</span>
+                <div class="@GetSelectedStatus()" @onclick="() => OnStatusClick()">All</div>
+                @foreach (var s in _statuses)
                 {
-                    <div @onclick="() => OnStatusClick(c.StatusName)">@c.StatusName</div>
+                    <div class="@GetSelectedStatus(s.StatusName)"
+                         @onclick="() => OnStatusClick(s.StatusName)">@s.StatusName</div>
                 }
             </div>
         }
@@ -201,8 +203,7 @@
 
         if (string.IsNullOrWhiteSpace(_searchText) == false)
         {
-            filteredSugg = filteredSugg.Where(
-                s => s.Suggestion.Contains(_searchText, StringComparison.InvariantCultureIgnoreCase)
+            filteredSugg = filteredSugg.Where(s => s.Suggestion.Contains(_searchText, StringComparison.InvariantCultureIgnoreCase)
             );
         }
 
@@ -239,7 +240,6 @@
 
         stringResult = await SessionStorage.GetAsync<string>(nameof(_searchText));
         _searchText = stringResult.Value ?? "";
-
 
         var boolResult = await SessionStorage.GetAsync<bool>(nameof(_isSortedByNew));
         _isSortedByNew = boolResult.Success ? boolResult.Value : true;
@@ -324,10 +324,8 @@
         return output;
     }
 
-    private string GetUpvoteBottomText(SuggestionModel suggestion)
-        => suggestion.UserVotes.Count > 1 ?
-            "Upvotes" :
-            "Upvote";
+    private static string GetUpvoteBottomText(SuggestionModel suggestion)
+        => suggestion.UserVotes.Count > 1 ? "Upvotes" : "Upvote";
 
 
     private void OpenDetails(string suggestionId)
@@ -350,4 +348,53 @@
             NavigationManager.NavigateTo("/MicrosoftIdentity/Account/SignIn", forceLoad: true);
         }
     }
+
+    private string SortedByNewClass(bool isNew)
+        => isNew == _isSortedByNew ? "sort-selected" : "";
+
+    private string GetVotesClass(SuggestionModel suggestion)
+    {
+        string output;
+
+        if (suggestion.UserVotes.Count == 0)
+        {
+            output = "suggestion-entry-no-votes";
+        }
+        else if (suggestion.UserVotes.Contains(_loggedUser?.Id!))
+        {
+            output = "suggestion-entry-voted";
+        }
+        else
+        {
+            output = "suggestion-entry-not-voted";
+        }
+
+        return output;
+    }
+
+    private static string GetSuggestionStatusClass(SuggestionModel suggestion)
+    {
+        if (suggestion.SuggestionStatus is null)
+        {
+            return "suggestion-entry-status-none";
+        }
+
+        string output = suggestion.SuggestionStatus.StatusName switch
+        {
+            "Completed" => "suggestion-entry-status-completed",
+            "Watching" => "suggestion-entry-status-watching",
+            "Upcoming" => "suggestion-entry-status-upcoming",
+            "Dismissed" => "suggestion-entry-status-dismissed",
+            _ => "suggestion-entry-status-none",
+        };
+
+        return output;
+    }
+
+    private string GetSelectedCategory(string category = "All")
+        => category == _categoryFilter ? "selected-category" : "";
+
+    private string GetSelectedStatus(string status = "All")
+        => status == _statusFilter ? "selected-status" : "";
+
 }
