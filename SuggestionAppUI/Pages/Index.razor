@@ -39,7 +39,6 @@
         {
             @*ItemsProvider="LoadMoreSuggestions"*@
             <Virtualize Items="@_suggestions" Context="s" OverscanCount="10">
-                <hr/>
                 <div class="suggestion-entry">
                     <div class="@GetVotesClass(s)" @onclick="() => VoteUp(s)">
                         <div class="text-uppercase">@GetUpvoteUpperText(s)</div>
@@ -64,8 +63,6 @@
         }
     </div>
     <div class="col-md-4 col-xl-3" id="filters">
-        <hr/>
-        <hr/>
         @if (_categories is not null)
         {
             <div class="categories">
@@ -78,8 +75,6 @@
                 }
             </div>
         }
-        <hr/>
-        <hr/>
         @if (_statuses is not null)
         {
             <div class="statuses">
